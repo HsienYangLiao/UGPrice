@@ -1,0 +1,56 @@
+:root {
+  --bg: #f4f4f2; --card: #fff; --text: #191919; --muted: #6b6b6b; --line: #e2e2de;
+  --accent: #c8102e; --jp: #c8102e; --tw: #0b6b4f; --box: #f7f7f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121212; --card: #1d1d1d; --text: #eee; --muted: #a0a0a0; --line: #333;
+    --accent: #ff6b7d; --jp: #ff6b7d; --tw: #4fd1a5; --box: #262626; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 12px; }
+header { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 8px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+h1 { font-size: 1.2rem; margin: 0; }
+h1 small { display: block; font-size: .75rem; color: var(--muted); font-weight: 500; }
+button, input, select, .scan { font: inherit; color: inherit; border: 1px solid var(--line); background: var(--card); border-radius: 10px; }
+button, select, .scan { cursor: pointer; }
+#rate { text-align: right; padding: 5px 10px; font-size: .9rem; }
+#rate span { display: block; font-size: .72rem; color: var(--muted); }
+#searchForm { display: flex; gap: 8px; margin: 8px 0; }
+#q { flex: 1; min-width: 0; height: 46px; padding: 0 12px; font-size: 16px; /* 小於 16px 時 iOS 會自動放大 */ }
+.scan { display: flex; align-items: center; padding: 0 14px; white-space: nowrap; background: var(--text); color: var(--bg); }
+.scan:focus-within { outline: 2px solid var(--accent); }
+#brands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#brands button { height: 40px; }
+#brands button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.filters select { min-width: 0; height: 40px; padding: 0 4px; font-size: .9rem; }
+.toggles { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; font-size: .9rem; }
+.toggles label { display: flex; align-items: center; gap: 6px; min-height: 32px; }
+.toggles input { width: 18px; height: 18px; accent-color: var(--accent); }
+#status { color: var(--muted); font-size: .85rem; margin: 6px 0; }
+a { color: var(--accent); }
+#list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+#list li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.head { display: flex; gap: 10px; flex: 1; }
+.head img, .head i { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; background: var(--box); flex: none; }
+.head div { min-width: 0; }
+h2 { font-size: .95rem; margin: 0 0 4px; }
+.head p { margin: 0; font-size: .82rem; color: var(--muted); }
+.head .alt { font-size: .75rem; overflow-wrap: anywhere; }
+.code { border: 0; background: var(--box); padding: 2px 6px; font-weight: 700; color: var(--text); }
+.prices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.price { display: flex; flex-direction: column; background: var(--box); border-radius: 10px; padding: 8px; text-decoration: none; color: inherit; }
+.price span, .price small { font-size: .78rem; color: var(--muted); }
+.price b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.price.none b { font-size: .9rem; color: var(--muted); font-weight: 500; }
+.price em { align-self: flex-start; font-style: normal; font-size: .72rem; color: var(--accent); border: 1px solid; border-radius: 4px; padding: 0 4px; margin-top: 2px; }
+.verdict { margin: 0; text-align: center; font-weight: 700; font-size: .95rem; }
+.verdict.jp { color: var(--jp); }
+.verdict.tw { color: var(--tw); }
+#more { display: block; width: 100%; height: 46px; margin: 12px 0; }
+footer { font-size: .78rem; color: var(--muted); padding-top: 12px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.stale { color: var(--accent); font-weight: 700; }
+/* 手機橫放或矮螢幕不固定標頭，避免吃掉畫面 */
+@media (max-height: 500px) { header { position: static; } }

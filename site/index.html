@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>台日比價｜UNIQLO・GU</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>台日比價 <small>UNIQLO・GU</small></h1>
+    <button id="rate" type="button" title="點一下更新匯率">匯率讀取中…</button>
+  </div>
+  <form id="searchForm" role="search">
+    <input id="q" type="search" placeholder="輸入貨號、品名或貼上商品網址" enterkeyhint="search" autocomplete="off" aria-label="搜尋">
+    <label class="scan">拍吊牌
+      <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+    </label>
+  </form>
+  <nav id="brands" aria-label="品牌">
+    <button type="button" data-brand="" aria-pressed="true">全部</button>
+    <button type="button" data-brand="uniqlo" aria-pressed="false">UNIQLO</button>
+    <button type="button" data-brand="gu" aria-pressed="false">GU</button>
+  </nav>
+</header>
+
+<main>
+  <div class="filters">
+    <select id="gender" aria-label="性別">
+      <option value="">所有對象</option>
+      <option value="女">女裝</option>
+      <option value="男">男裝</option>
+      <option value="童">童裝</option>
+      <option value="嬰">嬰幼兒</option>
+    </select>
+    <select id="sale" aria-label="特價">
+      <option value="">不限特價</option>
+      <option value="tw">台灣特價中</option>
+      <option value="jp">日本特價中</option>
+    </select>
+    <select id="sort" aria-label="排序">
+      <option value="saving">日本省最多</option>
+      <option value="twBetter">台灣較划算</option>
+      <option value="low">台幣價低到高</option>
+    </select>
+  </div>
+  <div class="toggles">
+    <label><input type="checkbox" id="taxRefund"> 扣日本消費稅 10%</label>
+    <label><input type="checkbox" id="cardFee"> 加刷卡手續費 1.5%</label>
+    <label><input type="checkbox" id="both" checked> 只看兩地都有</label>
+  </div>
+  <p id="status" role="status">價格資料讀取中…</p>
+  <ul id="list"></ul>
+  <button id="more" type="button" hidden>顯示更多</button>
+</main>
+
+<footer>
+  <p id="updated"></p>
+  <p>官網價格每天抓取三次。台灣期間限定價多在週五 08:30 生效；日本多在週五、週二凌晨切換（台灣時間 01:00）。</p>
+  <p>日本自 2026/11/1 起免稅改為「先付含稅價、離境後退稅」，同店未稅滿 ¥5,000 才適用。</p>
+  <p>非 UNIQLO／GU 官方網站，價格以官網與門市標示為準。</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
