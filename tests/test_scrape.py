@@ -49,6 +49,18 @@ class MergeTest(unittest.TestCase):
         flags = {x["c"]: x.get("jpOnly") for x in scrape.merge("gu", tw, jps, {}, 0) if not x["tw"]}
         self.assertEqual(flags, {"222222": False, "333333": True})
 
+    def test_partial_discount_links_to_the_discounted_price_group(self):
+        def group(pg, price, color, flags=()):
+            it = jp("E471808-000", "471808", price, flags)
+            it.update(priceGroup=pg, colors=[{"displayCode": color, "name": "C"}])
+            return it
+        sale = {"code": "discount", "name": "値下げ"}
+        entry = scrape.jp_entry([group("00", 3990, "09"), group("01", 2990, "78", [sale])], "uniqlo")
+        self.assertTrue(entry["url"].endswith("/E471808-000/01"))
+        self.assertEqual((entry["p"], entry["max"], entry["only"]), (2990, 3990, ["78 C"]))
+        self.assertEqual(entry["sale"]["t"], "降價")
+        self.assertEqual(entry["key"], "E471808-000/00")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -60,3 +60,4 @@ footer { font-size: .78rem; color: var(--muted); padding-top: 12px; padding-bott
 .rank strong { display: inline-block; background: var(--tw); color: var(--card); border-radius: 4px; padding: 0 4px; margin-right: 4px; }
 .jponly { font-style: normal; font-size: .72rem; background: var(--accent); color: var(--card); border-radius: 4px; padding: 1px 5px; margin-right: 6px; vertical-align: 1px; }
 .ext { font-size: .78rem; text-align: center; min-height: 24px; }
+.partial { color: var(--text); }

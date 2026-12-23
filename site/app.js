@@ -71,6 +71,13 @@ function rankLine(side) {
   return `<i class="rank ${r.vsAvg}">${r.low ? "<strong>歷史低點</strong>" : ""}${AVG[r.vsAvg]}・PR ${r.pr}</i>`;
 }
 
+/** 日本同款有多種價格時，說明這個價格適用哪些 */
+function partial(jp) {
+  const only = jp.only ?? [];
+  const which = only.length ? `限 ${only.slice(0, 3).join("、")}${only.length > 3 ? ` 等 ${only.length} 色` : ""}` : "限部分尺寸/版型";
+  return `<strong class="partial">${esc(which)}</strong>，其他 ¥${num(jp.max)}`;
+}
+
 function priceBox(label, side, main, sub) {
   if (!side) return `<div class="price none"><span>${label}</span><b>官網查無</b></div>`;
   const tag = side.sale ? `<em>${esc(side.sale.t)}${side.sale.u ? ` ~${esc(side.sale.u)}` : ""}</em>` : "";
@@ -85,8 +92,8 @@ function card(it) {
   const twBox = priceBox("台灣", tw, tw && `NT$${num(tw.p)}${from(tw)}`,
     tw && (tw.o > tw.p ? `<s>NT$${num(tw.o)}</s>` : tw.stock ? "" : "缺貨"));
   const jpBox = priceBox("日本", jp,
-    jp && (rate ? `NT$${num(jpToTwd(jp.p, rate, opts()))}${from(jp)}` : `¥${num(jp.p)}`),
-    jp && `¥${num(jp.p)}${from(jp)}`);
+    jp && (rate ? `NT$${num(jpToTwd(jp.p, rate, opts()))}` : `¥${num(jp.p)}`),
+    jp && `¥${num(jp.p)}${jp.max > jp.p ? `<br>${partial(jp)}` : ""}`);
 
   const diff = saving(it, rate, opts());
   let verdict = "";

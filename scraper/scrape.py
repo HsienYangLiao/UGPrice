@@ -183,22 +183,32 @@ def jp_image(it):
 
 
 def jp_entry(group, brand):
-    """group：同一貨號的日本商品（不同 price group 價格可能不同），第一個是代表。"""
+    """group：同一貨號的日本商品。同款可能分成多個 price group（例如只有某些顏色降價），
+    價格、特價標籤、連結都必須取自同一個（最便宜的）price group。"""
     first, values = group[0], [jp_price(it) for it in group]
-    cheapest = min(group, key=jp_price)
-    return {
-        "p": min(values),
+    low = min(values)
+    cheapest = group[values.index(low)]
+    entry = {
+        "p": low,
         "max": max(values),
         "sale": jp_sale(cheapest),
-        "url": f"{BRANDS[brand]['site']}/jp/ja/products/{first['productId']}/{first.get('priceGroup', '00')}",
+        "url": f"{BRANDS[brand]['site']}/jp/ja/products/{cheapest['productId']}/{cheapest.get('priceGroup', '00')}",
+        "key": f"{first['productId']}/{first.get('priceGroup', '00')}",  # 價格紀錄用，不隨特價改變
     }
+    if entry["max"] > low:
+        def colors(wanted):
+            return {f"{c['displayCode']} {c['name']}" for it, v in zip(group, values) if wanted(v)
+                    for c in it.get("colors") or []}
+        only = colors(lambda v: v == low) - colors(lambda v: v > low)
+        entry["only"] = sorted(only)  # 空的代表差在尺寸或版型，不是顏色
+    return entry
 
 
 # ---------- 配對 ----------
 
 def merge(brand, tw, jp, l1ids, now):
     groups = {}
-    for it in sorted(jp, key=lambda x: x["productId"]):
+    for it in sorted(jp, key=lambda x: (x["productId"], x.get("priceGroup", "00"))):
         groups.setdefault(it["l1Id"], []).append(it)
     alias = {code: code for code in groups}  # 任一地區貨號 → 日本貨號；日本自家貨號優先
     for code, group in groups.items():
@@ -288,7 +298,7 @@ def add_history(brand, items, today):
     # 同一日本商品可能對到多筆台灣商品，一天只記一次
     for item in items:
         if item["jp"] and item["jp"]["p"] > 0:
-            key = "jp:" + item["jp"]["url"].split("/products/")[1]
+            key = "jp:" + item["jp"]["key"]
             item["jp"]["h"] = record(history, key, item["jp"]["p"], today)
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(history, separators=(",", ":"), sort_keys=True), encoding="utf-8")
