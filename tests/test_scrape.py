@@ -35,6 +35,20 @@ class MergeTest(unittest.TestCase):
         flag = {"code": "limitedOffer", "name": "1/7まで期間限定価格"}
         self.assertEqual(scrape.jp_sale(jp("E1", "1", 1, [flag])), {"t": "期間限定", "u": "1/7"})
 
+    def test_history_stats(self):
+        h = {}
+        for day, price in enumerate([990, 990, 790, 990], 1):
+            stats = scrape.record(h, "k", price, f"d{day}")
+        self.assertEqual((stats["d"], stats["lo"], stats["avg"], stats["pr"]), (4, 790, 940, 38))
+        stats = scrape.record(h, "k", 590, "d4")  # 同一天重跑不重複計
+        self.assertEqual((stats["d"], stats["lo"], stats["pr"]), (4, 590, 88))
+
+    def test_jp_only_needs_no_overlap_with_any_tw_code(self):
+        tw = [{"code": "111111", "styleText": ["222222"], "productCode": "u1"}]
+        jps = [jp("E111111-000", "111111", 1), jp("E222222-000", "222222", 1), jp("E333333-000", "333333", 1)]
+        flags = {x["c"]: x.get("jpOnly") for x in scrape.merge("gu", tw, jps, {}, 0) if not x["tw"]}
+        self.assertEqual(flags, {"222222": False, "333333": True})
+
 
 if __name__ == "__main__":
     unittest.main()

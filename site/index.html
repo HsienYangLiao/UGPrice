@@ -37,10 +37,12 @@
       <option value="童">童裝</option>
       <option value="嬰">嬰幼兒</option>
     </select>
-    <select id="sale" aria-label="特價">
-      <option value="">不限特價</option>
+    <select id="sale" aria-label="篩選">
+      <option value="">不限條件</option>
       <option value="tw">台灣特價中</option>
       <option value="jp">日本特價中</option>
+      <option value="low">歷史低點</option>
+      <option value="jpOnly">日本限定</option>
     </select>
     <select id="sort" aria-label="排序">
       <option value="saving">日本省最多</option>
@@ -61,6 +63,8 @@
 <footer>
   <p id="updated"></p>
   <p>官網價格每天抓取三次。台灣期間限定價多在週五 08:30 生效；日本多在週五、週二凌晨切換（台灣時間 01:00）。</p>
+  <p>歷史低點、均價、PR 依本站 2026/12/23 起的每日紀錄計算，滿 7 天才顯示。PR 是現價在該商品自己歷史中的百分位（1–99），越高代表越便宜；日本以日圓計，不受匯率影響。</p>
+  <p>「日本限定」指台灣官網查無此貨號，門市限定或已下架的商品也可能被標到。</p>
   <p>日本自 2026/11/1 起免稅改為「先付含稅價、離境後退稅」，同店未稅滿 ¥5,000 才適用。</p>
   <p>非 UNIQLO／GU 官方網站，價格以官網與門市標示為準。</p>
 </footer>

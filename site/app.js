@@ -1,4 +1,4 @@
-import { extractCodes, search, jpToTwd, saving } from "./lib.js";
+import { extractCodes, search, jpToTwd, saving, priceRank, MIN_DAYS } from "./lib.js";
 
 const BRAND = { uniqlo: "UNIQLO", gu: "GU" };
 const PAGE = 30;
@@ -45,9 +45,11 @@ function visible() {
   const gender = $("gender").value;
   if (gender) list = list.filter((it) => it.g.includes(gender) || (/男|女/.test(gender) && it.g.includes("男女")));
   const sale = $("sale").value;
-  if (sale) list = list.filter((it) => it[sale]?.sale);
-  // 搜尋時要看得到單邊才有的商品
-  if ($("both").checked && !q) list = list.filter((it) => it.tw && it.jp);
+  if (sale === "tw" || sale === "jp") list = list.filter((it) => it[sale]?.sale);
+  if (sale === "low") list = list.filter((it) => priceRank(it.tw)?.low || priceRank(it.jp)?.low);
+  if (sale === "jpOnly") list = list.filter((it) => it.jpOnly);
+  // 搜尋或看日本限定時，要看得到單邊才有的商品
+  if ($("both").checked && !q && sale !== "jpOnly") list = list.filter((it) => it.tw && it.jp);
 
   const rate = state.rate?.value;
   const price = (it) => it.tw?.p ?? (rate ? jpToTwd(it.jp.p, rate, opts()) : it.jp.p);
@@ -59,11 +61,21 @@ function visible() {
   return list.map((it) => [key(it), it]).sort((a, b) => (a[0] === b[0] ? 0 : a[0] - b[0])).map((x) => x[1]);
 }
 
+const AVG = { below: "低於均價", above: "高於均價", equal: "等於均價" };
+
+function rankLine(side) {
+  const r = priceRank(side);
+  if (!r) return "";
+  if (r.state === "collecting") return `<i class="rank">紀錄累積中 ${r.days}/${MIN_DAYS} 天</i>`;
+  if (r.state === "flat") return `<i class="rank">${r.days} 天價格未變</i>`;
+  return `<i class="rank ${r.vsAvg}">${r.low ? "<strong>歷史低點</strong>" : ""}${AVG[r.vsAvg]}・PR ${r.pr}</i>`;
+}
+
 function priceBox(label, side, main, sub) {
   if (!side) return `<div class="price none"><span>${label}</span><b>官網查無</b></div>`;
   const tag = side.sale ? `<em>${esc(side.sale.t)}${side.sale.u ? ` ~${esc(side.sale.u)}` : ""}</em>` : "";
   return `<a class="price" href="${esc(side.url)}" target="_blank" rel="noopener">
-    <span>${label} ›</span><b>${main}</b><small>${sub}</small>${tag}</a>`;
+    <span>${label} ›</span><b>${main}</b><small>${sub}</small>${tag}${rankLine(side)}</a>`;
 }
 
 function card(it) {
@@ -84,18 +96,23 @@ function card(it) {
       : diff < 0 ? `<p class="verdict tw">台灣便宜 NT$${num(-diff)}（${pct}%）</p>`
       : `<p class="verdict">兩地同價</p>`;
   }
+  // UQ 搜尋（第三方）有台灣 UNIQLO 較早的歷史價
+  const tail = it.brand === "uniqlo" && tw?.url.split("productCode=")[1];
+  const history = tail
+    ? `<a class="ext" href="https://uq.goodjack.tw/hmall-products/${esc(tail)}" target="_blank" rel="noopener">UQ 搜尋看更早的台灣價格 ›</a>` : "";
   const others = it.codes.filter((c) => c !== it.c);
   return `<li>
     <div class="head">
       ${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" width="80" height="80">` : "<i></i>"}
       <div>
-        <h2>${esc(it.n)}</h2>
+        <h2>${it.jpOnly ? '<em class="jponly">日本限定</em>' : ""}${esc(it.n)}</h2>
         <p>${BRAND[it.brand]}｜${esc(it.g)}｜貨號 <button type="button" class="code" data-code="${esc(it.c)}" title="複製貨號">${esc(it.c)}</button></p>
         ${others.length ? `<p class="alt">同款貨號 ${esc(others.slice(0, 4).join("、"))}</p>` : ""}
       </div>
     </div>
     <div class="prices">${twBox}${jpBox}</div>
     ${verdict}
+    ${history}
   </li>`;
 }
 

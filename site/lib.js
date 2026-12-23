@@ -32,3 +32,20 @@ export function saving(item, rate, opts) {
   if (!item.tw || !item.jp || !rate) return null;
   return Math.round(item.tw.p - jpToTwd(item.jp.p, rate, opts));
 }
+
+export const MIN_DAYS = 7; // 紀錄不足一個特價週期前不下判斷
+
+/** side = tw 或 jp（含 h 統計）。回傳 null 代表沒有紀錄 */
+export function priceRank(side) {
+  const h = side?.h;
+  if (!h) return null;
+  if (h.d < MIN_DAYS) return { state: "collecting", days: h.d };
+  if (h.lo === h.hi) return { state: "flat", days: h.d };
+  return {
+    state: "ranked",
+    days: h.d,
+    low: side.p <= h.lo,
+    vsAvg: side.p < h.avg ? "below" : side.p > h.avg ? "above" : "equal",
+    pr: h.pr,
+  };
+}

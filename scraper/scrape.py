@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "site" / "data"
 CACHE_DIR = ROOT / "scraper" / "cache"
+HISTORY_DIR = ROOT / "scraper" / "history"
 TW_TZ = timezone(timedelta(hours=8))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
@@ -229,15 +230,19 @@ def merge(brand, tw, jp, l1ids, now):
             entry["codes"] = list(dict.fromkeys(codes + extra))
         items.append(entry)
 
+    tw_all = {c for x in items for c in x["codes"]}
     for code, group in groups.items():
         if code in used:
             continue
         first = group[0]
         gender = first.get("genderName") or ""
         extra = [c for it in group for c in l1ids.get(it["productId"], [])]
+        codes = list(dict.fromkeys([code] + extra))
         items.append({
             "c": code,
-            "codes": list(dict.fromkeys([code] + extra)),
+            "codes": codes,
+            # 台灣任何商品都沒列過它的任一貨號，才算日本限定
+            "jpOnly": tw_all.isdisjoint(codes),
             "n": first.get("name", ""),
             "g": JP_GENDER.get(gender, gender),
             "img": jp_image(first),
@@ -245,6 +250,48 @@ def merge(brand, tw, jp, l1ids, now):
             "jp": jp_entry(group, brand),
         })
     return items
+
+
+# ---------- 價格紀錄 ----------
+
+def record(history, key, price, today):
+    """每個商品記「各價格出現過幾天」。同一天重跑以最後一次價格為準。回傳統計。"""
+    h = history.setdefault(key, {"last": None, "cur": None, "days": {}})
+    days = h["days"]
+    if h["last"] == today:
+        old = str(h["cur"])
+        days[old] -= 1
+        if not days[old]:
+            del days[old]
+    days[str(price)] = days.get(str(price), 0) + 1
+    h["last"], h["cur"] = today, price
+
+    total = sum(days.values())
+    higher = sum(n for p, n in days.items() if int(p) > price)
+    pr = 100 * (higher + days[str(price)] / 2) / total  # 百分位：越高代表現在越便宜
+    return {
+        "d": total,
+        "lo": min(map(int, days)),
+        "hi": max(map(int, days)),
+        "avg": round(sum(int(p) * n for p, n in days.items()) / total),
+        "pr": min(99, max(1, round(pr))),
+    }
+
+
+def add_history(brand, items, today):
+    path = HISTORY_DIR / f"{brand}.json"
+    history = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    for item in items:
+        if item["tw"] and item["tw"]["p"] > 0:
+            key = "tw:" + item["tw"]["url"].rsplit("=", 1)[-1]
+            item["tw"]["h"] = record(history, key, item["tw"]["p"], today)
+    # 同一日本商品可能對到多筆台灣商品，一天只記一次
+    for item in items:
+        if item["jp"] and item["jp"]["p"] > 0:
+            key = "jp:" + item["jp"]["url"].split("/products/")[1]
+            item["jp"]["h"] = record(history, key, item["jp"]["p"], today)
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(history, separators=(",", ":"), sort_keys=True), encoding="utf-8")
 
 
 def scrape(brand):
@@ -258,6 +305,7 @@ def scrape(brand):
         previous = json.loads(out_file.read_text(encoding="utf-8"))["stats"]["matched"]
         if matched < previous * 0.6:
             raise RuntimeError(f"配對數從 {previous} 掉到 {matched}，保留舊資料")
+    add_history(brand, items, datetime.now(TW_TZ).date().isoformat())
     out = {
         "brand": brand,
         "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
